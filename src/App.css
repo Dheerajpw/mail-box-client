@@ -1,0 +1,33 @@
+
+.signup-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 420px;
+  border: none;
+  border-radius: 12px;
+}
+
+.signup-card .card-body {
+  padding: 35px;
+}
+
+.signup-card h2 {
+  font-weight: 700;
+  color: #252b48;
+}
+
+.signup-card .form-label {
+  font-weight: 600;
+}
+
+.signup-card .btn {
+  padding: 10px;
+  font-weight: 600;
+}
