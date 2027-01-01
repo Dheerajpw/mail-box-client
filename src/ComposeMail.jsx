@@ -41,7 +41,10 @@ function ComposeMail({ currentUser, onBack }) {
       return;
     }
 
-    if (receiverEmail.trim().toLowerCase() === currentUser.email.toLowerCase()) {
+    if (
+      receiverEmail.trim().toLowerCase() ===
+      currentUser.email.toLowerCase()
+    ) {
       setError("You cannot send mail to yourself.");
       return;
     }
@@ -62,7 +65,8 @@ function ComposeMail({ currentUser, onBack }) {
       // Find receiver using email address
       const receiverEntry = Object.entries(users).find(
         ([uid, user]) =>
-          user.email?.toLowerCase() === receiverEmail.trim().toLowerCase()
+          user.email?.toLowerCase() ===
+          receiverEmail.trim().toLowerCase()
       );
 
       if (!receiverEntry) {
@@ -75,6 +79,7 @@ function ComposeMail({ currentUser, onBack }) {
       // Generate unique mail ID
       const mailRef = push(ref(database, "mailboxes"));
 
+      // Create mail object
       const mail = {
         senderUid: currentUser.uid,
         senderEmail: currentUser.email,
@@ -83,18 +88,32 @@ function ComposeMail({ currentUser, onBack }) {
         subject: subject.trim(),
         body,
         sentAt: Date.now(),
+
+        // Gmail-like email properties
+        isRead: false,
+        isStarred: false,
+        isArchived: false,
+        isSpam: false,
+        isDeleted: false,
       };
 
-      // Save the same mail in receiver Inbox and sender Sent folder
-     await set(
-  ref(database, `mailboxes/${receiverUid}/inbox/${mailRef.key}`),
-  mail
-);
+      // Save mail in receiver Inbox
+      await set(
+        ref(
+          database,
+          `mailboxes/${receiverUid}/inbox/${mailRef.key}`
+        ),
+        mail
+      );
 
-await set(
-  ref(database, `mailboxes/${currentUser.uid}/sent/${mailRef.key}`),
-  mail
-);
+      // Save mail in sender Sent folder
+      await set(
+        ref(
+          database,
+          `mailboxes/${currentUser.uid}/sent/${mailRef.key}`
+        ),
+        mail
+      );
 
       setSuccess("Mail sent successfully!");
 
@@ -115,29 +134,38 @@ await set(
     <Container className="mail-container py-5">
       <Card className="mail-card shadow">
         <Card.Body>
-         <div className="d-flex justify-content-between align-items-center mb-3">
-  <Button
-    variant="outline-secondary"
-    onClick={onBack}
-  >
-    ← Back to Inbox
-  </Button>
-</div>
 
-<h2 className="text-center mb-2">Compose Mail</h2>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <Button
+              variant="outline-secondary"
+              onClick={onBack}
+            >
+              ← Back to Inbox
+            </Button>
+          </div>
+
+          <h2 className="text-center mb-2">
+            Compose Mail
+          </h2>
+
           <p className="text-center text-muted mb-4">
             Send a mail to another registered user
           </p>
 
           {error && (
-            <Alert variant="danger">{error}</Alert>
+            <Alert variant="danger">
+              {error}
+            </Alert>
           )}
 
           {success && (
-            <Alert variant="success">{success}</Alert>
+            <Alert variant="success">
+              {success}
+            </Alert>
           )}
 
           <Form onSubmit={handleSendMail}>
+
             <Form.Group className="mb-3">
               <Form.Label>To</Form.Label>
 
@@ -180,7 +208,9 @@ await set(
                 {loading ? "Sending..." : "Send Mail"}
               </Button>
             </div>
+
           </Form>
+
         </Card.Body>
       </Card>
     </Container>
