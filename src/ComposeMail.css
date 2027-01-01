@@ -1,0 +1,66 @@
+
+.mail-container {
+  min-height: 100vh;
+}
+
+.mail-card {
+  max-width: 750px;
+  margin: 0 auto;
+  border: none;
+  border-radius: 12px;
+}
+
+.mail-card .card-body {
+  padding: 35px;
+}
+
+.mail-card h2 {
+  color: #252b48;
+  font-weight: 700;
+}
+
+.mail-card .form-label {
+  font-weight: 600;
+  color: #252b48;
+}
+
+.text-editor {
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #f4f6fb;
+  border-bottom: 1px solid #ced4da;
+}
+
+.editor-toolbar button {
+  border: 1px solid #ced4da;
+  background: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.editor-toolbar button:hover {
+  background: #e9ecef;
+}
+
+.text-editor .tiptap {
+  min-height: 220px;
+  padding: 15px;
+  outline: none;
+}
+
+.text-editor .tiptap p {
+  margin-bottom: 10px;
+}
+
+.text-editor .tiptap mark {
+  background-color: #fff176;
+  padding: 2px;
+}

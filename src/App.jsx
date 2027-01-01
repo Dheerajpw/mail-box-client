@@ -11,9 +11,18 @@ import {
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signOut,
 } from "firebase/auth";
 
-import { auth } from "./firebase";
+import {
+  ref,
+  set,
+} from "firebase/database";
+
+import { auth, database } from "./firebase";
+import ComposeMail from "./ComposeMail";
+import Mailbox from "./Mailbox";
+
 import "./App.css";
 
 function App() {
@@ -26,6 +35,9 @@ function App() {
 
   const [isLogin, setIsLogin] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  const [showCompose, setShowCompose] = useState(false);
 
   // Signup Handler
   const handleSignup = async (e) => {
@@ -45,11 +57,15 @@ function App() {
     try {
       setLoading(true);
 
-      await createUserWithEmailAndPassword(
+      const result = await createUserWithEmailAndPassword(
         auth,
         email,
         password
       );
+
+      await set(ref(database, `users/${result.user.uid}`), {
+        email: result.user.email,
+      });
 
       console.log("User has successfully signed up.");
 
@@ -98,8 +114,13 @@ function App() {
 
       localStorage.setItem("token", token);
 
+      await set(ref(database, `users/${result.user.uid}`), {
+        email: result.user.email,
+      });
+
       console.log("User successfully logged in.");
 
+      setCurrentUser(result.user);
       setIsLoggedIn(true);
 
     } catch (error) {
@@ -122,20 +143,47 @@ function App() {
     }
   };
 
-  // Welcome Screen
-  if (isLoggedIn) {
-    return (
-      <Container className="signup-container">
-        <Card className="signup-card shadow text-center">
-          <Card.Body>
-            <h2>Welcome to your mail box</h2>
+  // Logout Handler
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
 
-            <p className="text-muted mt-3">
-              You have successfully logged in.
-            </p>
-          </Card.Body>
-        </Card>
-      </Container>
+      localStorage.removeItem("token");
+
+      setCurrentUser(null);
+      setIsLoggedIn(false);
+      setShowCompose(false);
+
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setIsLogin(true);
+      setError("");
+
+    } catch (error) {
+      console.error("Logout error:", error);
+      setError("Unable to logout. Please try again.");
+    }
+  };
+
+  // Compose Mail Screen
+  if (isLoggedIn && currentUser && showCompose) {
+    return (
+      <ComposeMail
+        currentUser={currentUser}
+        onBack={() => setShowCompose(false)}
+      />
+    );
+  }
+
+  // Mailbox Screen
+  if (isLoggedIn && currentUser) {
+    return (
+      <Mailbox
+        currentUser={currentUser}
+        onCompose={() => setShowCompose(true)}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -163,7 +211,6 @@ function App() {
 
           <Form onSubmit={isLogin ? handleLogin : handleSignup}>
 
-            {/* Email */}
             <Form.Group className="mb-3">
               <Form.Label>Email</Form.Label>
 
@@ -176,7 +223,6 @@ function App() {
               />
             </Form.Group>
 
-            {/* Password */}
             <Form.Group className="mb-3">
               <Form.Label>Password</Form.Label>
 
@@ -189,7 +235,6 @@ function App() {
               />
             </Form.Group>
 
-            {/* Confirm Password - Signup Only */}
             {!isLogin && (
               <Form.Group className="mb-3">
                 <Form.Label>Confirm Password</Form.Label>
@@ -206,7 +251,6 @@ function App() {
               </Form.Group>
             )}
 
-            {/* Submit Button */}
             <Button
               variant="primary"
               type="submit"
@@ -227,7 +271,6 @@ function App() {
                   : "Sign Up"}
             </Button>
 
-            {/* Toggle Login / Signup */}
             <div className="text-center mt-3">
               <button
                 type="button"

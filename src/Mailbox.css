@@ -1,0 +1,69 @@
+
+.mailbox-container {
+  min-height: 100vh;
+}
+
+.mailbox-card {
+  max-width: 950px;
+  margin: auto;
+  border: none;
+  border-radius: 12px;
+}
+
+.mailbox-card .card-body {
+  padding: 30px;
+}
+
+.mailbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.mailbox-header h2 {
+  color: #252b48;
+  font-weight: 700;
+}
+
+.mailbox-navigation {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.mailbox-navigation button {
+  min-width: 100px;
+}
+
+.mailbox-card .list-group-item {
+  padding: 15px;
+  cursor: pointer;
+}
+
+.mailbox-card .list-group-item small {
+  display: block;
+  margin-top: 5px;
+  opacity: 0.75;
+}
+
+.mail-message {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.mail-message img {
+  max-width: 100%;
+}
+
+@media (max-width: 576px) {
+  .mailbox-card .card-body {
+    padding: 18px;
+  }
+
+  .mailbox-navigation button {
+    flex: 1;
+  }
+}
